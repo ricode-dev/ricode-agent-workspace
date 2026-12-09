@@ -28,4 +28,16 @@ RUN curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/antigravity-ins
     && rm /tmp/antigravity-install.sh \
     && agy --version
 
+# Persist per-tool state (configs, auth tokens, conversation history) so it
+# survives container restarts. For persistence across container recreation,
+# pair these paths with named volumes, e.g.:
+#   docker run -v ricode-codex:/root/.codex \
+#              -v ricode-claude:/root/.claude \
+#              -v ricode-herdr:/root/.config/herdr \
+#              -v ricode-gemini:/root/.gemini \
+#              -v ricode-antigravity:/root/.config/antigravity ...
+# Note: Claude Code's ~/.claude.json is a single file and cannot be covered
+# by VOLUME; bind-mount it separately if needed.
+VOLUME ["/root/.codex", "/root/.claude", "/root/.config/herdr", "/root/.gemini", "/root/.config/antigravity"]
+
 # Inherit /workspace, SSH, Tini, ENTRYPOINT, and CMD from ricode-workspace.
