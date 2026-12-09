@@ -21,4 +21,11 @@ RUN curl -fsSL https://herdr.dev/install.sh -o /tmp/herdr-install.sh \
     && rm /tmp/herdr-install.sh \
     && herdr --version
 
+# Install the Antigravity CLI (agy) with its official bootstrapper into
+# /usr/local/bin so it stays on the inherited system PATH.
+RUN curl -fsSL https://antigravity.google/cli/install.sh -o /tmp/antigravity-install.sh \
+    && bash /tmp/antigravity-install.sh --dir /usr/local/bin \
+    && rm /tmp/antigravity-install.sh \
+    && agy --version
+
 # Inherit /workspace, SSH, Tini, ENTRYPOINT, and CMD from ricode-workspace.
