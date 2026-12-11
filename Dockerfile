@@ -4,9 +4,14 @@ FROM ${BASE_IMAGE}
 ARG CODEX_VERSION=latest
 ARG CLAUDE_VERSION=latest
 
-# Install outside NVM so the CLIs remain on PATH when switching Node versions.
-RUN npm install --global --prefix /usr/local "@openai/codex@${CODEX_VERSION}" \
-    && npm cache clean --force \
+# Use Codex's native installer; place its standalone payload outside /root/.codex
+# so mounting a volume at /root/.codex does not shadow the installed binary.
+RUN curl -fsSL https://chatgpt.com/codex/install.sh -o /tmp/codex-install.sh \
+    && CODEX_HOME=/usr/local/share/codex \
+       CODEX_INSTALL_DIR=/usr/local/bin \
+       CODEX_NON_INTERACTIVE=true \
+       sh /tmp/codex-install.sh --release "${CODEX_VERSION}" \
+    && rm /tmp/codex-install.sh \
     && codex --version
 
 # Use Claude Code's native installer; expose it on the inherited system PATH.
